@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StayFinder | Booking-style stays</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="site-bg" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand" aria-label="StayFinder home">
+        <span class="brand-mark">StayFinder</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary">
+        <a id="navHomeLink" href="/" class="nav-item active" data-i18n="nav.stays">Stays</a>
+        <a href="#" class="nav-item" data-i18n="nav.flights">Flights</a>
+        <a href="#" class="nav-item" data-i18n="nav.cars">Car rentals</a>
+        <a href="#" class="nav-item" data-i18n="nav.attractions">Attractions</a>
+        <a id="navAdminLink" href="/admin" class="nav-item" hidden data-i18n="nav.admin">Admin</a>
+      </nav>
+
+      <div class="top-actions">
+        <label class="language-select-wrap" for="languageSelect">
+          <span class="sr-only" data-i18n="nav.language">Language</span>
+          <select id="languageSelect" class="language-select">
+            <option value="en">English</option>
+            <option value="az">Azerbaycan</option>
+            <option value="ru">Русский</option>
+          </select>
+        </label>
+
+        <button class="link-btn" type="button" data-i18n="nav.listProperty">List your property</button>
+
+        <button id="openAuthBtn" class="ghost-btn" type="button" data-i18n="auth.open">Register / Sign in</button>
+
+        <div id="userMenu" class="user-menu" hidden>
+          <span id="userBadge" class="user-badge"></span>
+          <button id="logoutBtn" class="solid-btn" type="button" data-i18n="auth.logout">Log out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="homeView" class="app-view">
+      <section class="hero">
+        <div class="container hero-inner">
+          <div class="hero-copy">
+            <p class="eyebrow" data-i18n="hero.eyebrow">Find your next stay</p>
+            <h1 data-i18n="hero.title">Book unique homes, hotels, and apartments worldwide</h1>
+            <p class="subcopy" data-i18n="hero.subtitle">Explore handpicked places with flexible dates, clear pricing, and instant booking options.</p>
+          </div>
+
+          <form id="searchForm" class="search-panel" novalidate>
+            <div class="search-grid">
+              <label class="field field-wide">
+                <span data-i18n="search.destination">Destination</span>
+                <input id="destinationInput" type="text" data-i18n-placeholder="search.destinationPlaceholder" placeholder="City or country" autocomplete="off">
+              </label>
+
+              <label class="field">
+                <span data-i18n="search.checkIn">Check-in</span>
+                <input id="checkInInput" type="date">
+              </label>
+
+              <label class="field">
+                <span data-i18n="search.checkOut">Check-out</span>
+                <input id="checkOutInput" type="date">
+              </label>
+
+              <label class="field">
+                <span data-i18n="search.guests">Guests</span>
+                <input id="guestsInput" type="number" min="1" max="16" value="2">
+              </label>
+
+              <label class="field">
+                <span data-i18n="search.minPrice">Min price</span>
+                <input id="minPriceInput" type="number" min="0" step="1" placeholder="0">
+              </label>
+
+              <label class="field">
+                <span data-i18n="search.maxPrice">Max price</span>
+                <input id="maxPriceInput" type="number" min="0" step="1" placeholder="800">
+              </label>
+            </div>
+
+            <div class="search-footer">
+              <label class="checkbox-pill">
+                <input id="instantBookInput" type="checkbox">
+                <span data-i18n="search.instantBook">Instant Book only</span>
+              </label>
+              <button id="searchButton" class="search-btn" type="submit" data-i18n="search.searchButton">Search</button>
+            </div>
+            <p id="formMessage" class="form-message" role="status" aria-live="polite"></p>
+          </form>
+
+          <div class="quick-chips" aria-label="Popular destinations">
+            <button class="chip" data-destination="Baku" type="button">Baku</button>
+            <button class="chip" data-destination="Paris" type="button">Paris</button>
+            <button class="chip" data-destination="Istanbul" type="button">Istanbul</button>
+            <button class="chip" data-destination="Azerbaijan" type="button">Azerbaijan</button>
+            <button class="chip" data-destination="Spain" type="button">Spain</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="trust-row">
+        <div class="container trust-grid">
+          <article class="trust-card">
+            <h3 data-i18n="trust.flexTitle">Flexible cancellation</h3>
+            <p data-i18n="trust.flexText">Many stays offer free cancellation windows and transparent rules.</p>
+          </article>
+          <article class="trust-card">
+            <h3 data-i18n="trust.hostTitle">Verified hosts</h3>
+            <p data-i18n="trust.hostText">Host profiles, ratings, and reviews help you book with confidence.</p>
+          </article>
+          <article class="trust-card">
+            <h3 data-i18n="trust.feeTitle">No hidden fees</h3>
+            <p data-i18n="trust.feeText">Nightly rate, cleaning, and service charges shown before checkout.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="results-section">
+        <div class="container">
+          <div class="results-head">
+            <div>
+              <h2 data-i18n="results.title">Available stays</h2>
+              <p id="resultsMeta" data-i18n="results.loading">Loading stays...</p>
+            </div>
+            <label class="sort-control">
+              <span data-i18n="results.sortBy">Sort by</span>
+              <select id="sortSelect">
+                <option value="relevance" data-i18n="sort.relevance">Top picks</option>
+                <option value="price_asc" data-i18n="sort.priceAsc">Price (low to high)</option>
+                <option value="price_desc" data-i18n="sort.priceDesc">Price (high to low)</option>
+                <option value="rating_desc" data-i18n="sort.rating">Rating</option>
+                <option value="newest_desc" data-i18n="sort.newest">Newest</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="statusBanner" class="status-banner" hidden></div>
+
+          <div id="listingGrid" class="listing-grid" aria-live="polite"></div>
+
+          <div id="pagination" class="pagination" hidden>
+            <button id="prevPageBtn" type="button" class="page-btn" data-i18n="pagination.previous">Previous</button>
+            <span id="pageLabel">Page 1</span>
+            <button id="nextPageBtn" type="button" class="page-btn" data-i18n="pagination.next">Next</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section id="detailsView" class="details-section" hidden>
+      <div class="container">
+        <button id="backToResultsBtn" class="back-link" type="button" data-i18n="details.back">Back to search results</button>
+
+        <div id="detailsStatusBanner" class="status-banner" hidden></div>
+
+        <div id="detailsContent" hidden>
+          <header class="details-headline">
+            <p id="detailsLocation" class="details-location"></p>
+            <h2 id="detailsTitle"></h2>
+            <div class="details-rating-row">
+              <span id="detailsRatingPill" class="rating-pill"><span id="detailsRatingValue" class="rating-value">0.0</span></span>
+              <span id="detailsReviewCount" class="details-review-count"></span>
+            </div>
+          </header>
+
+          <div id="detailsGallery" class="details-gallery"></div>
+
+          <div class="details-layout">
+            <div class="details-main">
+              <article class="surface-panel">
+                <h3 data-i18n="details.about">About this stay</h3>
+                <p id="detailsDescription"></p>
+                <div id="detailsQuickMeta" class="meta-list"></div>
+              </article>
+
+              <article class="surface-panel">
+                <h3 data-i18n="details.amenities">Amenities</h3>
+                <div id="detailsAmenities" class="meta-list"></div>
+              </article>
+
+              <article class="surface-panel">
+                <h3 data-i18n="details.host">Meet your host</h3>
+                <p id="detailsHostName" class="host-name"></p>
+                <p id="detailsHostBio" class="host-bio"></p>
+              </article>
+            </div>
+
+            <aside class="booking-box">
+              <h3 data-i18n="booking.reserve">Reserve this stay</h3>
+              <p id="detailsPriceLine" class="booking-price"></p>
+              <p id="detailsFeesLine" class="booking-fee-line"></p>
+
+              <form id="bookingForm" class="booking-form" novalidate>
+                <label class="field">
+                  <span data-i18n="search.checkIn">Check-in</span>
+                  <input id="detailsCheckInInput" type="date" required>
+                </label>
+
+                <label class="field">
+                  <span data-i18n="search.checkOut">Check-out</span>
+                  <input id="detailsCheckOutInput" type="date" required>
+                </label>
+
+                <label class="field">
+                  <span data-i18n="search.guests">Guests</span>
+                  <input id="detailsGuestsInput" type="number" min="1" max="16" required>
+                </label>
+
+                <label class="field">
+                  <span data-i18n="booking.specialRequests">Special requests</span>
+                  <textarea id="specialRequestsInput" rows="3" maxlength="1000" data-i18n-placeholder="booking.specialRequestsPlaceholder" placeholder="Optional"></textarea>
+                </label>
+
+                <button id="bookNowBtn" class="search-btn" type="submit" data-i18n="booking.bookNow">Book now</button>
+              </form>
+
+              <p id="bookingFormMessage" class="form-message" role="status" aria-live="polite"></p>
+
+              <div id="bookingSuccessCard" class="booking-success" hidden>
+                <p id="bookingSummary"></p>
+                <button id="payNowBtn" class="solid-pay-btn" type="button" data-i18n="booking.payNow">Pay now (Mock Gateway)</button>
+                <p id="paymentMessage" class="form-message" role="status" aria-live="polite"></p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="adminView" class="admin-section" hidden>
+      <div class="container">
+        <header class="admin-head">
+          <div>
+            <h2 data-i18n="admin.title">Admin Panel</h2>
+            <p id="adminSubtitle" data-i18n="admin.subtitle">Manage users, hosts, rooms, and platform details.</p>
+          </div>
+        </header>
+
+        <div id="adminStatusBanner" class="status-banner" hidden></div>
+
+        <div id="adminDashboardGrid" class="admin-dashboard-grid"></div>
+
+        <div class="admin-layout">
+          <article class="surface-panel admin-panel">
+            <div class="panel-head">
+              <h3 data-i18n="admin.users">Users</h3>
+              <div class="panel-actions">
+                <input id="adminUserSearchInput" type="text" class="panel-search" data-i18n-placeholder="admin.searchUsersPlaceholder" placeholder="Search users">
+                <button id="refreshAdminUsersBtn" type="button" class="page-btn" data-i18n="common.refresh">Refresh</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="admin.userName">Name</th>
+                    <th data-i18n="admin.userEmail">Email</th>
+                    <th data-i18n="admin.userRole">Role</th>
+                    <th data-i18n="admin.userActive">Active</th>
+                    <th data-i18n="admin.actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminUsersBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="surface-panel admin-panel">
+            <div class="panel-head">
+              <h3 data-i18n="admin.rooms">Rooms / Listings</h3>
+              <div class="panel-actions">
+                <button id="refreshAdminListingsBtn" type="button" class="page-btn" data-i18n="common.refresh">Refresh</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="admin.roomTitle">Title</th>
+                    <th data-i18n="admin.roomLocation">Location</th>
+                    <th data-i18n="admin.roomHost">Host</th>
+                    <th data-i18n="admin.roomStatus">Status</th>
+                    <th data-i18n="admin.roomPrice">Price</th>
+                    <th data-i18n="admin.actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminListingsBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <template id="listingCardTemplate">
+    <article class="listing-card">
+      <div class="listing-media-wrap">
+        <img class="listing-media" alt="Property photo" loading="lazy">
+        <span class="instant-tag" hidden data-i18n="search.instantBook">Instant Book</span>
+      </div>
+      <div class="listing-body">
+        <div class="listing-topline">
+          <p class="listing-city"></p>
+          <div class="rating-pill">
+            <span class="rating-value"></span>
+          </div>
+        </div>
+        <h3 class="listing-title"></h3>
+        <p class="listing-description"></p>
+
+        <div class="meta-list"></div>
+
+        <div class="listing-footer">
+          <div>
+            <p class="price-line"></p>
+            <p class="fee-line"></p>
+          </div>
+          <button class="view-btn js-open-details" type="button" data-i18n="results.viewDeal">View deal</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <div id="authModal" class="auth-modal" hidden>
+    <div class="auth-backdrop" data-close-auth></div>
+    <div class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button id="closeAuthBtn" class="auth-close" type="button" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+      </button>
+
+      <h3 id="authTitle" data-i18n="auth.title">Welcome to StayFinder</h3>
+
+      <div class="auth-tabs">
+        <button id="loginTabBtn" class="auth-tab active" data-auth-tab="login" type="button" data-i18n="auth.signIn">Sign in</button>
+        <button id="registerTabBtn" class="auth-tab" data-auth-tab="register" type="button" data-i18n="auth.register">Register</button>
+      </div>
+
+      <form id="loginForm" class="auth-form" novalidate>
+        <label class="field">
+          <span data-i18n="auth.email">Email</span>
+          <input id="loginEmailInput" type="email" required autocomplete="email">
+        </label>
+
+        <label class="field">
+          <span data-i18n="auth.password">Password</span>
+          <input id="loginPasswordInput" type="password" required minlength="8" autocomplete="current-password">
+        </label>
+
+        <button class="search-btn" type="submit" data-i18n="auth.signIn">Sign in</button>
+      </form>
+
+      <form id="registerForm" class="auth-form" hidden novalidate>
+        <div class="auth-grid-2">
+          <label class="field">
+            <span data-i18n="auth.firstName">First name</span>
+            <input id="registerFirstNameInput" type="text" required maxlength="100" autocomplete="given-name">
+          </label>
+
+          <label class="field">
+            <span data-i18n="auth.lastName">Last name</span>
+            <input id="registerLastNameInput" type="text" required maxlength="100" autocomplete="family-name">
+          </label>
+        </div>
+
+        <label class="field">
+          <span data-i18n="auth.email">Email</span>
+          <input id="registerEmailInput" type="email" required autocomplete="email">
+        </label>
+
+        <label class="field">
+          <span data-i18n="auth.password">Password</span>
+          <input id="registerPasswordInput" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+        </label>
+
+        <label class="field">
+          <span data-i18n="auth.accountType">Account type</span>
+          <select id="registerRoleInput">
+            <option value="Guest" data-i18n="role.guest">Guest</option>
+            <option value="Host" data-i18n="role.host">Host</option>
+          </select>
+        </label>
+
+        <button class="search-btn" type="submit" data-i18n="auth.createAccount">Create account</button>
+      </form>
+
+      <p id="authMessage" class="form-message" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div id="listingEditModal" class="auth-modal" hidden>
+    <div class="auth-backdrop" data-close-edit></div>
+    <div class="auth-dialog listing-edit-dialog" role="dialog" aria-modal="true" aria-labelledby="listingEditTitle">
+      <button id="closeListingEditBtn" class="auth-close" type="button" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+      </button>
+
+      <h3 id="listingEditTitle" data-i18n="admin.editListing">Edit listing</h3>
+
+      <form id="listingEditForm" class="auth-form" novalidate>
+        <input id="editListingIdInput" type="hidden">
+
+        <label class="field">
+          <span data-i18n="admin.roomTitle">Title</span>
+          <input id="editTitleInput" type="text" required maxlength="160">
+        </label>
+
+        <label class="field">
+          <span data-i18n="admin.description">Description</span>
+          <textarea id="editDescriptionInput" rows="4" required maxlength="3000"></textarea>
+        </label>
+
+        <div class="auth-grid-2">
+          <label class="field">
+            <span data-i18n="admin.propertyType">Property type</span>
+            <input id="editPropertyTypeInput" type="text" required maxlength="80">
+          </label>
+          <label class="field">
+            <span data-i18n="admin.roomStatus">Status</span>
+            <select id="editStatusSelect">
+              <option value="Draft" data-i18n="status.draft">Draft</option>
+              <option value="Published" data-i18n="status.published">Published</option>
+              <option value="Suspended" data-i18n="status.suspended">Suspended</option>
+              <option value="Archived" data-i18n="status.archived">Archived</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="auth-grid-2">
+          <label class="field">
+            <span data-i18n="admin.country">Country</span>
+            <input id="editCountryInput" type="text" required maxlength="100">
+          </label>
+          <label class="field">
+            <span data-i18n="admin.city">City</span>
+            <input id="editCityInput" type="text" required maxlength="100">
+          </label>
+        </div>
+
+        <label class="field">
+          <span data-i18n="admin.address">Address</span>
+          <input id="editAddressInput" type="text" required maxlength="300">
+        </label>
+
+        <div class="auth-grid-2">
+          <label class="field">
+            <span data-i18n="admin.latitude">Latitude</span>
+            <input id="editLatitudeInput" type="number" step="0.000001" min="-90" max="90" required>
+          </label>
+          <label class="field">
+            <span data-i18n="admin.longitude">Longitude</span>
+            <input id="editLongitudeInput" type="number" step="0.000001" min="-180" max="180" required>
+          </label>
+        </div>
+
+        <div class="auth-grid-3">
+          <label class="field">
+            <span data-i18n="admin.maxGuests">Max guests</span>
+            <input id="editMaxGuestsInput" type="number" min="1" max="50" required>
+          </label>
+          <label class="field">
+            <span data-i18n="admin.bedrooms">Bedrooms</span>
+            <input id="editBedroomsInput" type="number" min="0" max="50" required>
+          </label>
+          <label class="field">
+            <span data-i18n="admin.beds">Beds</span>
+            <input id="editBedsInput" type="number" min="1" max="100" required>
+          </label>
+        </div>
+
+        <div class="auth-grid-3">
+          <label class="field">
+            <span data-i18n="admin.bathrooms">Bathrooms</span>
+            <input id="editBathroomsInput" type="number" step="0.5" min="0" max="50" required>
+          </label>
+          <label class="field">
+            <span data-i18n="admin.roomPrice">Price / night</span>
+            <input id="editPriceInput" type="number" min="1" max="100000" required>
+          </label>
+          <label class="field">
+            <span data-i18n="admin.cleaningFee">Cleaning fee</span>
+            <input id="editCleaningFeeInput" type="number" min="0" max="10000" required>
+          </label>
+        </div>
+
+        <div class="auth-grid-2">
+          <label class="field">
+            <span data-i18n="admin.serviceFee">Service fee</span>
+            <input id="editServiceFeeInput" type="number" min="0" max="10000" required>
+          </label>
+          <label class="field checkbox-pill inline-pill">
+            <input id="editInstantBookInput" type="checkbox">
+            <span data-i18n="search.instantBook">Instant Book only</span>
+          </label>
+        </div>
+
+        <label class="field">
+          <span data-i18n="admin.amenityIds">Amenity IDs (comma separated)</span>
+          <input id="editAmenityIdsInput" type="text" data-i18n-placeholder="admin.amenityPlaceholder" placeholder="1,2,4,7">
+        </label>
+
+        <p id="amenitiesHint" class="admin-hint"></p>
+
+        <label class="field">
+          <span data-i18n="admin.photos">Photo URLs (one per line)</span>
+          <textarea id="editPhotoUrlsInput" rows="4" data-i18n-placeholder="admin.photosPlaceholder" placeholder="https://...\nhttps://..."></textarea>
+        </label>
+
+        <label class="field">
+          <span data-i18n="admin.blocks">Availability blocks (start,end,reason per line)</span>
+          <textarea id="editAvailabilityInput" rows="3" data-i18n-placeholder="admin.blocksPlaceholder" placeholder="2026-10-01,2026-10-05,Owner use"></textarea>
+        </label>
+
+        <button id="saveListingBtn" class="search-btn" type="submit" data-i18n="admin.saveListing">Save listing</button>
+      </form>
+
+      <p id="listingEditMessage" class="form-message" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
